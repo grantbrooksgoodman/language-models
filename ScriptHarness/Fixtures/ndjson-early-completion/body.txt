@@ -1,0 +1,9 @@
+{"type": "control", "detail": {"kind": "started"}}
+{"type": "content", "messageId": "m1", "mode": "replace", "status": "streaming", "markdown": "Hello, "}
+{"type": "content", "messageId": "m1", "mode": "append", "status": "streaming", "markdown": "world."}
+{"type": "content", "messageId": "m1", "mode": "append", "status": "complete", "markdown": ""}
+{"type": "control", "detail": {"kind": "last-token-received", "messageId": "m1"}}
+{"type": "control", "detail": {"kind": "turn-latency"}}
+{"type": "shared", "html": "<template data-conversation-control=\"islands\"></template>"}
+{"type": "control", "detail": {"kind": "terminal-received", "messageId": "m1"}}
+{"type": "end"}

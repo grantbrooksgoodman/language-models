@@ -95,7 +95,7 @@ async function replay(fixture, chunking, chunks) {
   var response = await window.fetch(fixture.meta.url, { method: 'POST' });
   var pageBranch = await readAll(response.body);
   if (!pageBranch.equals(fixture.bytes)) { throw new Error(chunking + ': the page received a different body'); }
-  await waitFor(function () { return messages.some(function (m) { return m.type === 'completed'; }); }, 2000);
+  await waitFor(function () { return !!(window.__chatGPTBridge.lastStream && window.__chatGPTBridge.lastStream.hasEnded); }, 2000);
   return messages;
 }
 

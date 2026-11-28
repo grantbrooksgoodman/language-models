@@ -26,6 +26,7 @@ struct ChatGPTStreamCompletion: Decodable, Equatable {
     let fullText: String
     let generation: Int?
     let isFullTextIncomplete: Bool
+    let isTurnComplete: Bool
     let messageID: String?
     let textSource: TextSource
 }

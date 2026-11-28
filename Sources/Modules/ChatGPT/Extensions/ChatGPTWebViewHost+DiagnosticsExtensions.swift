@@ -80,8 +80,17 @@ extension ChatGPTWebViewHost {
     func logStream(_ message: ChatGPTBridgeMessage) {
         switch message {
         case let .completed(completion):
-            let detail = completion.isFullTextIncomplete ? ", incomplete" : ""
-            log("Stream completed for turn \(events.turnGeneration): \(completion.fullText.count) chars from \(completion.textSource)\(detail).")
+            var details = [String]()
+            if completion.isFullTextIncomplete {
+                details.append("incomplete")
+            }
+
+            if completion.isTurnComplete {
+                details.append("turn complete")
+            }
+
+            let detail = details.map { ", \($0)" }.joined()
+            log("Stream posted the reply for turn \(events.turnGeneration): \(completion.fullText.count) chars from \(completion.textSource)\(detail).")
 
         case .pageState:
             break

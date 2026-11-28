@@ -22,7 +22,7 @@ Pass `--emit <directory>` to also write each composed script to that directory, 
 node ScriptHarness/replay.mjs
 ```
 
-`replay.mjs` composes the fetch interceptor exactly as `check.mjs` does, installs it over a stub `window.fetch` that serves a fixture's body, and calls the wrapped `fetch` as the page would. It confirms that the page receives the body byte for byte, waits for the bridge to post its completion, and compares every posted message with the fixture's `expected.json`. Each fixture is replayed five ways – the whole body in one chunk, fixed chunks of 1, 7, and 64 bytes, and chunks cut inside every multi-byte UTF-8 sequence – and every way must produce identical messages. The command also runs the `unescapeMarkdown` cases in `UnescaperCases.json`. It exits with a non-zero status on any failure.
+`replay.mjs` composes the fetch interceptor exactly as `check.mjs` does, installs it over a stub `window.fetch` that serves a fixture's body, and calls the wrapped `fetch` as the page would. It confirms that the page receives the body byte for byte, waits for the bridge to finish reading the stream, and compares every posted message with the fixture's `expected.json`. Each fixture is replayed five ways – the whole body in one chunk, fixed chunks of 1, 7, and 64 bytes, and chunks cut inside every multi-byte UTF-8 sequence – and every way must produce identical messages. The command also runs the `unescapeMarkdown` cases in `UnescaperCases.json`. It exits with a non-zero status on any failure.
 
 ### Add a Fixture
 

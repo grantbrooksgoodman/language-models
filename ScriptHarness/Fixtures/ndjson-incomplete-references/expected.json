@@ -12,6 +12,7 @@
     "fullText": "It rained. example.com",
     "generation": null,
     "isFullTextIncomplete": true,
+    "isTurnComplete": false,
     "messageID": "m1",
     "textSource": "fallbackMarkdown",
     "type": "completed"

@@ -8,6 +8,7 @@
     "fullText": "It costs 5 * 2 & more.\n\n```\nlet x = \\* 1\n```",
     "generation": null,
     "isFullTextIncomplete": false,
+    "isTurnComplete": false,
     "messageID": "m1",
     "textSource": "fallbackMarkdown",
     "type": "completed"

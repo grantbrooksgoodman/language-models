@@ -1,7 +1,8 @@
 // Closes the fetch interceptor opened by `bridgePrelude.js`. Wraps
 // `window.fetch`, and for any POST whose response is a mobile-web
 // conversation stream, tees the body, posts to native when the stream
-// starts, and posts the assistant reply once the stream completes.
+// starts, and posts the assistant reply once it is final, or else
+// once the stream completes.
   function streamReader(contentType) {
     if (contentType.indexOf('openai.conversation-source') !== -1) { return readConversationSource; }
     if (contentType.indexOf('openai.web-mobile-partial') !== -1) { return readPartialHTML; }

@@ -1,0 +1,16 @@
+[
+  {
+    "generation": null,
+    "type": "started"
+  },
+  {
+    "citationLabels": [],
+    "fullText": "Hello, world.",
+    "generation": null,
+    "isFullTextIncomplete": false,
+    "isTurnComplete": true,
+    "messageID": "m1",
+    "textSource": "markdown",
+    "type": "completed"
+  }
+]

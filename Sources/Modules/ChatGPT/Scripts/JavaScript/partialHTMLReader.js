@@ -77,16 +77,17 @@ function readPartialHTML(stream, contentType, generation) {
   var decoder = new TextDecoder();
   var buffer = "";
   var completed = false;
-  var shape = bridge.lastStream = { contentType: contentType, length: 0, startDate: Date.now(), textSource: null };
+  var shape = bridge.lastStream = { contentType: contentType, hasEnded: false, length: 0, startDate: Date.now(), textSource: null };
 
   function finish() {
     if (completed) { return; }
     completed = true;
+    shape.hasEnded = true;
     var text = extractAssistantText(buffer);
     shape.length = buffer.length;
     shape.textSource = text ? 'partialHTML' : 'none';
     post({
-      citationLabels: [], fullText: text, generation: generation, isFullTextIncomplete: false, messageID: null, textSource: shape.textSource, type: 'completed'
+      citationLabels: [], fullText: text, generation: generation, isFullTextIncomplete: false, isTurnComplete: false, messageID: null, textSource: shape.textSource, type: 'completed'
     });
   }
 

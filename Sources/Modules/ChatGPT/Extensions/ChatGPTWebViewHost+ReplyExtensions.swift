@@ -32,6 +32,13 @@ extension ChatGPTWebViewHost {
 private extension ChatGPTWebViewHost {
     // MARK: - Properties
 
+    var isLastReplyFinal: Bool {
+        events
+            .streamCompletions
+            .last?
+            .isTurnComplete == true
+    }
+
     var isPageStreaming: Bool {
         events.pageState?.isStreaming == true
     }
@@ -74,15 +81,18 @@ private extension ChatGPTWebViewHost {
 
     /// Whether the turn has produced no further stream since the last
     /// one completed. A stream that is still open keeps the turn in
-    /// flight; otherwise, the turn is in flight only while the page
-    /// shows it so, and for no longer than the follow-up window.
+    /// flight. A reply posted with the turn's generation complete
+    /// settles the turn at once; otherwise, the turn is in flight
+    /// for the settle interval, then only while the page shows it
+    /// so, and for no longer than the follow-up window.
     func hasTurnSettled(
         since lastStreamCompletionDate: Date
     ) -> Bool {
-        let elapsed = Date.now.timeIntervalSince(lastStreamCompletionDate)
-        guard elapsed >= Double(Floats.streamSettleIntervalSeconds),
-              events.openStreamCount == 0 else { return false }
+        guard events.openStreamCount == 0 else { return false }
+        guard !isLastReplyFinal else { return true }
 
+        let elapsed = Date.now.timeIntervalSince(lastStreamCompletionDate)
+        guard elapsed >= Double(Floats.streamSettleIntervalSeconds) else { return false }
         guard elapsed < Double(Floats.followUpStreamTimeoutSeconds) else { return true }
         return !isPageStreaming
     }
@@ -200,10 +210,12 @@ private extension ChatGPTWebViewHost {
         // A turn may span several conversation streams – one per
         // message, with a pause between while the model works – so
         // the reply is read once the turn has settled: every stream
-        // has completed, the page no longer shows the turn in flight,
-        // and no follow-up stream has begun. The reply is read from
-        // the streams, and from the page itself when a stream yields
-        // no text, omits part of its message, or is never recognized.
+        // has posted its reply, and either the last reply was posted
+        // with the turn's generation complete, or the page no longer
+        // shows the turn in flight and no follow-up stream has begun.
+        // The reply is read from the streams, and from the page
+        // itself when a stream yields no text, omits part of its
+        // message, or is never recognized.
         // This throws early once the stream-start window elapses with
         // no stream, no reply, and no turn in flight. The response
         // window extends while the page shows the turn in flight, up

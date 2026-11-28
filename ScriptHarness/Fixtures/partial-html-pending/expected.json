@@ -8,6 +8,7 @@
     "fullText": "Hello,\n\nWorld",
     "generation": null,
     "isFullTextIncomplete": false,
+    "isTurnComplete": false,
     "messageID": null,
     "textSource": "partialHTML",
     "type": "completed"

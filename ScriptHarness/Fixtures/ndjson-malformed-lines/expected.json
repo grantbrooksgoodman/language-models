@@ -8,6 +8,7 @@
     "fullText": "Kept.",
     "generation": null,
     "isFullTextIncomplete": false,
+    "isTurnComplete": false,
     "messageID": "m1",
     "textSource": "markdown",
     "type": "completed"

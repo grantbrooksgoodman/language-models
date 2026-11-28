@@ -19,19 +19,30 @@
 // content of any components the message requires and renders a
 // source citation as its label. The labels of the message's
 // references are posted with the reply so they can be stripped.
+// The reply is posted as soon as it is final – once a `control`
+// event signals that the turn's generation is complete and the
+// latest message's content is complete – rather than once the
+// stream ends, which may follow the reply by many seconds while
+// the stream delivers the page's templates. A message that changes
+// afterward is posted again, and the end of the stream posts the
+// reply only if it has not been posted since it last changed.
 function readConversationSource(stream, contentType, generation) {
   var reader = stream.getReader();
   var decoder = new TextDecoder();
   var buffer = "";
-  var completed = false;
   var citationLabelsByMessageID = {};
+  var completeMessageIDs = {};
   var fallbackMarkdownByMessageID = {};
+  var hasEnded = false;
   var hasLinksByMessageID = {};
+  var hasPostedReply = false;
+  var hasTurnCompleted = false;
+  var hasUnpostedContent = false;
   var latestMessageID = null;
   var markdownByMessageID = {};
   var requiredComponentsByMessageID = {};
   var shape = bridge.lastStream = {
-    contentKeys: {}, contentType: contentType, dilKeys: {}, eventTypes: {}, referenceKeys: {}, startDate: Date.now(), textSource: null, versions: {}
+    contentKeys: {}, contentType: contentType, controlKinds: {}, dilKeys: {}, eventTypes: {}, hasEnded: false, referenceKeys: {}, startDate: Date.now(), textSource: null, versions: {}
   };
 
   function recordKeys(keys, object) {
@@ -60,9 +71,10 @@ function readConversationSource(stream, contentType, generation) {
     }
   }
 
-  function finish() {
-    if (completed) { return; }
-    completed = true;
+  // Posts the reply as it stands.
+  function postReply() {
+    hasPostedReply = true;
+    hasUnpostedContent = false;
     var markdown = latestMessageID === null ? "" : (markdownByMessageID[latestMessageID] || "").trim();
     var fallbackMarkdown = latestMessageID === null ? "" : unescapeMarkdown(fallbackMarkdownByMessageID[latestMessageID] || "").trim();
     var requiredComponents = (latestMessageID !== null && requiredComponentsByMessageID[latestMessageID]) || [];
@@ -76,10 +88,25 @@ function readConversationSource(stream, contentType, generation) {
       fullText: markdown || fallbackMarkdown,
       generation: generation,
       isFullTextIncomplete: !markdown && (requiredComponents.length > 0 || citationLabels.length > 0 || hasLinks),
+      isTurnComplete: hasTurnCompleted,
       messageID: latestMessageID,
       textSource: shape.textSource,
       type: 'completed'
     });
+  }
+
+  // Posts the reply once the turn's generation is complete and the
+  // latest message's content is complete, if it has changed since
+  // it was last posted.
+  function postReplyIfFinal() {
+    if (!hasUnpostedContent || !hasTurnCompleted || latestMessageID === null || !completeMessageIDs[latestMessageID]) { return; }
+    postReply();
+  }
+
+  function finish() {
+    if (hasEnded) { return; }
+    hasEnded = shape.hasEnded = true;
+    if (hasUnpostedContent || !hasPostedReply) { postReply(); }
   }
 
   function handleLine(line) {
@@ -89,6 +116,12 @@ function readConversationSource(stream, contentType, generation) {
     shape.eventTypes[event.type] = (shape.eventTypes[event.type] || 0) + 1;
     if (event.version !== undefined) { shape.versions[event.version] = true; }
     if (event.type === 'end') { return finish(); }
+    if (event.type === 'control') {
+      var kind = event.detail && event.detail.kind;
+      shape.controlKinds[kind] = (shape.controlKinds[kind] || 0) + 1;
+      if (kind === 'last-token-received' || kind === 'turn-latency') { hasTurnCompleted = true; postReplyIfFinal(); }
+      return;
+    }
     if (event.type !== 'content' || typeof event.messageId !== 'string') { return; }
 
     recordKeys(shape.contentKeys, event);
@@ -112,6 +145,9 @@ function readConversationSource(stream, contentType, generation) {
       var labels = citationLabelsByMessageID[messageID] || (citationLabelsByMessageID[messageID] = {});
       collectLabels(event.references, labels, 0, null);
     }
+    if (event.status === 'complete') { completeMessageIDs[messageID] = true; }
+    hasUnpostedContent = true;
+    postReplyIfFinal();
   }
 
   function pump() {
@@ -123,8 +159,8 @@ function readConversationSource(stream, contentType, generation) {
       buffer += decoder.decode(result.value, { stream: true });
       var lines = buffer.split('\n');
       buffer = lines.pop();
-      for (var i = 0; i < lines.length && !completed; i++) { handleLine(lines[i]); }
-      if (!completed) { pump(); }
+      for (var i = 0; i < lines.length && !hasEnded; i++) { handleLine(lines[i]); }
+      if (!hasEnded) { pump(); }
     }).catch(function(){});
   }
   pump();

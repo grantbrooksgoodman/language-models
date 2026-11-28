@@ -1,0 +1,6 @@
+{"type": "content", "messageId": "m1", "mode": "replace", "status": "streaming", "markdown": "First."}
+{"type": "content", "messageId": "m1", "mode": "append", "status": "complete", "markdown": ""}
+{"type": "control", "detail": {"kind": "last-token-received", "messageId": "m1"}}
+{"type": "content", "messageId": "m2", "mode": "replace", "status": "streaming", "markdown": "Second."}
+{"type": "content", "messageId": "m2", "mode": "append", "status": "complete", "markdown": ""}
+{"type": "end"}
