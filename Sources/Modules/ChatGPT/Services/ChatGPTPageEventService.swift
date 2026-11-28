@@ -69,6 +69,13 @@ final class ChatGPTPageEventService {
         resetStreamState()
     }
 
+    /// Forgets the page state, ahead of a navigation that replaces
+    /// the page.
+    func clearPageState() {
+        pageState = nil
+        notify()
+    }
+
     func endTurn() {
         isTurnInterrupted = false
     }

@@ -14,6 +14,7 @@ import UIKit
 final class ChatGPTWebViewHost: NSObject {
     // MARK: - Constants Accessors
 
+    private typealias Floats = Constants.CGFloats
     private typealias Strings = Constants.Strings
 
     // MARK: - Properties
@@ -150,6 +151,7 @@ final class ChatGPTWebViewHost: NSObject {
         log("Loading \(url.absoluteString).")
         isPageStateLost = false
         lastNavigationError = nil
+        events.clearPageState()
         webView.load(.init(url: url))
     }
 
@@ -191,11 +193,28 @@ final class ChatGPTWebViewHost: NSObject {
         )
     }
 
+    /// The page renders the stream behind the reply, so the
+    /// conversation is recorded once the page shows the reply's
+    /// message complete, and the anchor is that message.
     func recordConversation() async {
         isConversationActive = true
 
-        if let transcript = await probeTranscript(),
-           let lastAssistantMessageID = transcript.lastAssistantMessageID {
+        let replyMessageID = events.streamCompletions.last?.messageID
+        _ = try? await events.wait(
+            until: { [self] in
+                guard let state = events.pageState,
+                      state.isLastAssistantMessageComplete else { return false }
+                return replyMessageID == nil || state.lastAssistantMessageID == replyMessageID
+            },
+            deadline: Date
+                .now
+                .addingTimeInterval(Double(Floats.renderedReplyTimeoutSeconds))
+        )
+
+        if let replyMessageID {
+            anchorMessageID = replyMessageID
+        } else if let transcript = await probeTranscript(),
+                  let lastAssistantMessageID = transcript.lastAssistantMessageID {
             anchorMessageID = lastAssistantMessageID
         }
 
@@ -219,6 +238,7 @@ final class ChatGPTWebViewHost: NSObject {
 
         log("Reloading the page.")
         lastNavigationError = nil
+        events.clearPageState()
         webView.reload()
     }
 }
