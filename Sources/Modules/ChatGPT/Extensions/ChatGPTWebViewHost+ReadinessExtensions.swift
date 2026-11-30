@@ -158,7 +158,7 @@ private extension ChatGPTWebViewHost {
         webView.frame = window.bounds
         webView.alpha = 1
         webView.isUserInteractionEnabled = true
-        window.bringSubviewToFront(webView)
+        window.addSubview(webView)
 
         webView.addSubview(closeButton)
         NSLayoutConstraint.activate([

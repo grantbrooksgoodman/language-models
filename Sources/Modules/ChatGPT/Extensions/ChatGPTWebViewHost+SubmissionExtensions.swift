@@ -307,7 +307,10 @@ private extension ChatGPTWebViewHost {
             return try await reply(since: transcript)
         }
 
+        // The page may have gated the send or still be busy; it is
+        // readied again before the prompt is resubmitted.
         log("The page left the prompt unsent; submitting it again.")
+        try await prepareForSubmission()
         try await submitComposerWhenReady(prompt)
 
         guard try await isPromptUnsent(

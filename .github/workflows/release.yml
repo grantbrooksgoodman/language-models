@@ -14,6 +14,9 @@ name: Release
 on:
   push:
     branches: [main]
+  repository_dispatch:
+    types: [dependency-released]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -32,4 +35,7 @@ jobs:
           fetch-tags: true
       - uses: grantbrooksgoodman/swift-release@main
         with:
+          dispatch-token: ${{ secrets.DISPATCH_TOKEN }}
           initial-version: "2.2.0"
+          refresh: ${{ github.event_name != 'push' }}
+          refresh-reason: ${{ github.event.client_payload.package }} ${{ github.event.client_payload.version }}

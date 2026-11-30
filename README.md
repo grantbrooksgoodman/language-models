@@ -202,7 +202,7 @@ Set `LanguageModels.logLevel` to choose how much LanguageModels logs. Each level
 | Level | Logs |
 | --- | --- |
 | `off` | Nothing. The default. |
-| `errors` | Failures: errors a session throws, navigation failures, and interruptions. |
+| `errors` | Failures: errors a session throws, with ChatGPT's page state, navigation failures, and interruptions. |
 | `info` | Lifecycle events as well: calls, provider choice, page loads, submissions, streams, and conversation changes. |
 | `debug` | Everything, including the text of every prompt and reply, and the page diagnostics that accompany a failure. |
 
@@ -252,7 +252,7 @@ Entries arrive on the main actor, as they are logged, and only for the levels `L
 
 On the first turn of a session created with `LanguageModelSession()`, an error is thrown only if *every* provider fails; the error reflects the last provider tried. On later turns, the error comes from the conversation's provider. If the task that called the method is cancelled, the call throws `cancelled` without trying another provider. A call that is cancelled while waiting its turn throws `cancelled` before it runs.
 
-With logging enabled (see [Logging](#logging)), every failure is logged at the `errors` level, and the `debug` level adds the ChatGPT state and recent responses behind a ChatGPT `conversationLost`, `emptyResponse`, `submissionFailed`, or `timedOut` error.
+With logging enabled (see [Logging](#logging)), every failure is logged at the `errors` level, including ChatGPT's page state behind a ChatGPT `conversationLost`, `emptyResponse`, `submissionFailed`, or `timedOut` error, and the `debug` level adds ChatGPT's recent responses.
 
 ---
 

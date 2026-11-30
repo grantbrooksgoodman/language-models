@@ -299,10 +299,13 @@ private extension ChatGPTWebViewHost {
     @discardableResult
     func ensureWebView() -> StaticWebView {
         if let webView {
-            // Re-attach if the web view was built before a window existed;
-            // an off-window web view is throttled and may never finish loading.
-            if webView.window == nil {
-                UIApplication.shared.mainWindow?.addSubview(webView)
+            // Re-attach if the web view was built before a window existed,
+            // or its window has since been hidden; a web view that is not
+            // visible is throttled and may never finish loading.
+            if webView.window == nil || webView.window?.isHidden == true,
+               let window = UIApplication.shared.mainWindow,
+               window != webView.window {
+                window.addSubview(webView)
             }
 
             return webView

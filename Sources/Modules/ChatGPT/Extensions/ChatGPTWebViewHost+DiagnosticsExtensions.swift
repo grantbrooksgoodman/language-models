@@ -34,20 +34,22 @@ extension ChatGPTWebViewHost {
         )
     }
 
-    /// Logs a failure, with the page's state and the bridge's
+    /// Logs a failure with the page's state, and the bridge's
     /// diagnostics at the debug level.
     func logDiagnostics(_ reason: String) async {
+        guard LanguageModels.logLevel.includes(.error) else { return }
+
+        let pageState = try? await probePageState()
         log(
-            reason,
+            "\(reason) Page state: \(pageState.map { String(describing: $0) } ?? "unavailable").",
             level: .error
         )
 
         guard LanguageModels.logLevel.includes(.debug) else { return }
 
         let bridgeDiagnostics = try? await evaluate(ChatGPTBridgeScripts.diagnosticsProbe) as? String
-        let pageState = try? await probePageState()
         log(
-            "Page state: \(pageState.map { String(describing: $0) } ?? "unavailable"). Bridge: \(bridgeDiagnostics ?? "unavailable")",
+            "Bridge: \(bridgeDiagnostics ?? "unavailable")",
             level: .debug
         )
     }

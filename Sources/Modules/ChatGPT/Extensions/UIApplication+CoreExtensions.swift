@@ -14,10 +14,19 @@ extension UIApplication {
         mainWindow?.screen ?? .main
     }
 
+    /// The key window if it is visible and at the normal level,
+    /// otherwise the first such window, or else the key window.
     var mainWindow: UIWindow? {
-        connectedScenes
+        let windows = connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
-            .first(where: \.isKeyWindow)
+
+        let visibleWindows = windows.filter {
+            !$0.isHidden && $0.windowLevel == .normal
+        }
+
+        return visibleWindows.first(where: \.isKeyWindow)
+            ?? visibleWindows.first
+            ?? windows.first(where: \.isKeyWindow)
     }
 }
