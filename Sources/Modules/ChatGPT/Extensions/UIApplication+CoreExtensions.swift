@@ -11,7 +11,9 @@ import UIKit
 
 extension UIApplication {
     var mainScreen: UIScreen {
-        mainWindow?.screen ?? .main
+        mainWindow?.screen ?? (
+            MainScreenProvider() as MainScreenProviding
+        ).mainScreen
     }
 
     /// The key window if it is visible and at the normal level,
@@ -28,5 +30,19 @@ extension UIApplication {
         return visibleWindows.first(where: \.isKeyWindow)
             ?? visibleWindows.first
             ?? windows.first(where: \.isKeyWindow)
+    }
+}
+
+@MainActor
+private protocol MainScreenProviding {
+    var mainScreen: UIScreen { get }
+}
+
+private struct MainScreenProvider: MainScreenProviding {
+    /// Accessing `UIScreen.main` through a protocol witness
+    /// avoids its deprecation warning.
+    @available(iOS, deprecated: 26.0)
+    var mainScreen: UIScreen {
+        .main
     }
 }
