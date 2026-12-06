@@ -49,7 +49,7 @@ LanguageModels supports two backends: **Gemini**, called through its API, and **
 
 | Platform | Minimum Version |
 | --- | --- |
-| iOS | 18.0 |
+| iOS | 26.0 |
 
 LanguageModels has no external dependencies.
 
